@@ -161,6 +161,7 @@ jobs:
       - name: Run
         id: run
         run: |
+          echo "pipeline_status=failure" >> $GITHUB_OUTPUT
           . {TEMP_DIR}/praktika_setup_env.sh
           set -o pipefail
           if command -v ts &> /dev/null; then

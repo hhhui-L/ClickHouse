@@ -180,3 +180,26 @@ def _update_workflow_with_native_jobs(workflow):
         for job in workflow.jobs:
             aux_job.requires.append(job.name)
         workflow.jobs.append(aux_job)
+
+    # Propagate transitive dependencies: if B depends on A and C depends on B, then C should also depend on A
+    job_map = {job.name: job for job in workflow.jobs}
+
+    for job in workflow.jobs:
+        # Collect all transitive dependencies using DFS
+        all_deps = set()
+        to_visit = list(job.requires)
+        visited = set()
+
+        while to_visit:
+            dep_name = to_visit.pop()
+            if dep_name in visited:
+                continue
+            visited.add(dep_name)
+            all_deps.add(dep_name)
+
+            # Add dependencies of this dependency
+            if dep_name in job_map:
+                to_visit.extend(job_map[dep_name].requires)
+
+        # Update job's requires with all transitive dependencies
+        job.requires = sorted(list(all_deps))  # Sort for deterministic order
